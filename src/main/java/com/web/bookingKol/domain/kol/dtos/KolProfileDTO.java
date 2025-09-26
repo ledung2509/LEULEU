@@ -1,5 +1,6 @@
 package com.web.bookingKol.domain.kol.dtos;
 
+import com.web.bookingKol.domain.file.dtos.FileUsageDTO;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -26,4 +27,5 @@ public class KolProfileDTO {
     private Integer feedbackCount;
 
     private Set<CategoryDTO> categories;
+    private Set<FileUsageDTO> fileUsageDtos;
 }
