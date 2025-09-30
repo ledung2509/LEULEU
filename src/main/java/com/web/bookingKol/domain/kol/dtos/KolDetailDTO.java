@@ -15,6 +15,7 @@ public class KolDetailDTO {
     private UUID userId;
     private String fullName;
     private String displayName;
+    private String avatarUrl;
     private Date dob;
     private String bio;
     private String experience;

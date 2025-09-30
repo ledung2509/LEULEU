@@ -20,6 +20,7 @@ public class KolDetailMapper {
         dto.setUserId(kol.getUser() != null ? kol.getUser().getId() : null);
         dto.setFullName(kol.getUser() != null ? kol.getUser().getFullName() : null);
         dto.setDisplayName(kol.getDisplayName());
+        dto.setAvatarUrl(kol.getUser() != null ? kol.getUser().getAvatarUrl() : null);
         dto.setDob(kol.getDob());
         dto.setBio(kol.getBio());
         dto.setExperience(kol.getExperience());
