@@ -29,7 +29,6 @@ public class KolAvailabilityController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime start,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime end
     ) {
-
         return ResponseEntity.ok(availabilityService.getKolSchedule(userId, start, end));
     }
 

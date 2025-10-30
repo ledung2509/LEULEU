@@ -32,7 +32,6 @@ public class KolAvailabilityServiceImpl implements KolAvailabilityService {
                 .stream()
                 .map(KolAvailabilityDTO::new)
                 .toList();
-
         return ApiResponse.<List<KolAvailabilityDTO>>builder()
                 .status(200)
                 .message(List.of("Lấy thời khóa biểu thành công"))
