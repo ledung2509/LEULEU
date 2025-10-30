@@ -10,6 +10,7 @@ import com.web.bookingKol.domain.kol.models.KolAvailability;
 import com.web.bookingKol.domain.kol.models.KolProfile;
 import com.web.bookingKol.domain.kol.repositories.KolAvailabilityRepository;
 import com.web.bookingKol.domain.kol.services.KolAvailabilityService;
+import com.web.bookingKol.domain.user.dtos.NotificationDTO;
 import com.web.bookingKol.domain.user.models.User;
 import com.web.bookingKol.domain.user.repositories.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -25,6 +26,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,6 +41,8 @@ public class KolAvailabilityServiceImpl implements KolAvailabilityService {
     private Logger logger = LoggerFactory.getLogger(KolAvailabilityServiceImpl.class);
     @Autowired
     private EmailService emailService;
+
+    private final NotificationServiceImpl notificationService;
 
     @Override
     public ApiResponse<List<KolAvailabilityDTO>> getKolSchedule(UUID kolId, OffsetDateTime start, OffsetDateTime end) {
@@ -84,9 +88,6 @@ public class KolAvailabilityServiceImpl implements KolAvailabilityService {
             entity.setEndAt(dto.getEndAt());
             entity.setCreatedAt(Instant.now());
             entity.setStatus("SUCCESS");
-//            ObjectMapper objectMapper = new ObjectMapper();
-//            String json = objectMapper.writeValueAsString(dto.getTimeLine());
-//            entity.setNote(json);
             String kolEmail = user.getEmail();
             if (kolEmail != null && !kolEmail.isEmpty()) {
                 String subject = "Lịch làm việc mới đã được tạo";
@@ -115,6 +116,18 @@ public class KolAvailabilityServiceImpl implements KolAvailabilityService {
                 );
                 emailService.sendHtmlEmail(kolEmail, subject, content);
                 kolAvailabilityRepository.save(entity);
+
+                NotificationDTO notification = new NotificationDTO();
+                notification.setUserId(user.getId());
+                notification.setMessage(String.format("Lịch làm việc của bạn đã được tạo: %s -> %s", dto.getStartAt(), dto.getEndAt()));
+                notification.setType("SCHEDULE_CREATED");
+                notification.setTimestamp(LocalDate.now());
+
+                try{
+                    notificationService.processNotification(notification, "KOL", user.getId());
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
             } else {
                 logger.warn("KOL với ID {} không có email, không thể gửi thông báo.", userId);
             }
