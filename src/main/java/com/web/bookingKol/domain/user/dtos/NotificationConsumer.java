@@ -23,7 +23,6 @@ public class NotificationConsumer {
         } else {
             System.out.println("Not found notifications for customer " + notification.getUserId());
         }
-
     }
 
     @RabbitListener(queues = RabbitMQConfig.CLEANER_QUEUE)

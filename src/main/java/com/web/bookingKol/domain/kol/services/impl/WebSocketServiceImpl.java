@@ -9,7 +9,6 @@ import java.util.UUID;
 
 @Component
 public class WebSocketServiceImpl {
-
     private final SimpMessagingTemplate simpMessagingTemplate;
 
     public WebSocketServiceImpl(SimpMessagingTemplate simpMessagingTemplate) {
@@ -17,7 +16,6 @@ public class WebSocketServiceImpl {
     }
 
     public void sendNotification(String role, UUID userId, NotificationDTO notification) {
-        // Topic path: /topic/kols/{userId}/notifications
         String destination = "/topic/kols/" + userId + "/notifications";
         simpMessagingTemplate.convertAndSend(destination, notification);
     }

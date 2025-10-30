@@ -12,6 +12,7 @@ import java.util.UUID;
 @Setter
 @Getter
 public class NotificationDTO implements Serializable {
+
     private UUID userId;
     private String message;
     private String type;

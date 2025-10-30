@@ -36,7 +36,6 @@ public class NotificationServiceImpl {
         if ("KOL".equalsIgnoreCase(role)) {
             return "notifications:KOL:" + userId;
         }
-
         throw new IllegalArgumentException("Unsupported role: " + role);
     }
 
@@ -44,15 +43,12 @@ public class NotificationServiceImpl {
         if (notification == null || role == null || userId == null) {
             throw new IllegalArgumentException("Notification, role, and userId must not be null");
         }
-
         notification.setRead(false);
         notification.setTimestamp(notification.getTimestamp() == null ? LocalDate.now() : notification.getTimestamp());
-
         String key = generateRedisKey(role, userId);
         try {
             String json = objectMapper.writeValueAsString(notification);
             redisTemplate.opsForList().leftPush(key, json);
-
             webSocketService.sendNotification(role, userId, notification);
         } catch (JsonProcessingException e) {
             throw new RuntimeException("Error converting NotificationDTO to JSON", e);
@@ -65,11 +61,9 @@ public class NotificationServiceImpl {
         }
         String key = generateRedisKey(role, userId);
         List<Object> raw = redisTemplate.opsForList().range(key, 0, -1);
-
         if (raw == null || raw.isEmpty()) {
             return Collections.emptyList();
         }
-
         List<NotificationDTO> notifications = new ArrayList<>();
         for (Object obj : raw) {
             try {
@@ -90,7 +84,6 @@ public class NotificationServiceImpl {
             userNotification.setType(notifications.getType());
             userNotification.setTimestamp(LocalDate.now());
             userNotification.setRead(false);
-
             processNotification(userNotification, role, userId);
         }
     }
@@ -104,20 +97,16 @@ public class NotificationServiceImpl {
         if (role == null || userId == null) {
             throw new IllegalArgumentException("Role and userId must not be null");
         }
-
         String key = generateRedisKey(role, userId);
         List<Object> rawNotifications = redisTemplate.opsForList().range(key, 0, -1);
-
         if (rawNotifications == null || rawNotifications.isEmpty()) {
             return;
         }
-
         for (int i = 0; i < rawNotifications.size(); i++) {
             Object obj = rawNotifications.get(i);
             try {
                 String json = obj.toString();
                 NotificationDTO notification;
-
                 if (json.trim().startsWith("[")) {
                     List<NotificationDTO> notifications = objectMapper.readValue(json, new com.fasterxml.jackson.core.type.TypeReference<List<NotificationDTO>>() {
                     });
@@ -128,7 +117,6 @@ public class NotificationServiceImpl {
                 } else {
                     notification = objectMapper.readValue(json, NotificationDTO.class);
                 }
-
                 if (!notification.isRead()) {
                     notification.setRead(true);
                     String updatedJson = objectMapper.writeValueAsString(notification);

@@ -6,6 +6,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class NotificationContent {
+
     private String message;
     private String type;
     public String getMessage() {

@@ -39,6 +39,7 @@ public class KolAvailabilityServiceImpl implements KolAvailabilityService {
     private final KolAvailabilityRepository kolAvailabilityRepository;
     private final UserRepository userRepository;
     private Logger logger = LoggerFactory.getLogger(KolAvailabilityServiceImpl.class);
+
     @Autowired
     private EmailService emailService;
 
@@ -50,7 +51,6 @@ public class KolAvailabilityServiceImpl implements KolAvailabilityService {
                 .stream()
                 .map(KolAvailabilityDTO::new)
                 .toList();
-
         return ApiResponse.<List<KolAvailabilityDTO>>builder()
                 .status(200)
                 .message(List.of("Lấy thời khóa biểu thành công"))
@@ -69,11 +69,9 @@ public class KolAvailabilityServiceImpl implements KolAvailabilityService {
                     .message(List.of("Người dùng không phải KOL"))
                     .build();
         }
-
         KolAvailability existing = kolAvailabilityRepository.findByKolIdAndDateRange(
                 user.getKolProfile().getId(), dto.getStartAt(), dto.getEndAt()
         ).stream().findFirst().orElse(null);
-
         if (existing != null && (existing.getStartAt().equals(dto.getStartAt()) && existing.getEndAt().equals(dto.getEndAt()))) {
             return ApiResponse.<KolAvailabilityDTO>builder()
                     .status(HttpStatus.BAD_REQUEST.value())
@@ -116,13 +114,11 @@ public class KolAvailabilityServiceImpl implements KolAvailabilityService {
                 );
                 emailService.sendHtmlEmail(kolEmail, subject, content);
                 kolAvailabilityRepository.save(entity);
-
                 NotificationDTO notification = new NotificationDTO();
                 notification.setUserId(user.getId());
                 notification.setMessage(String.format("Lịch làm việc của bạn đã được tạo: %s -> %s", dto.getStartAt(), dto.getEndAt()));
                 notification.setType("SCHEDULE_CREATED");
                 notification.setTimestamp(LocalDate.now());
-
                 try{
                     notificationService.processNotification(notification, "KOL", user.getId());
                 } catch (Exception e) {
@@ -146,10 +142,8 @@ public class KolAvailabilityServiceImpl implements KolAvailabilityService {
 
     @Override
     public ApiResponse<KolAvailabilityDTO> getKolAvailabilityById(UUID availabilityId) {
-
         KolAvailability availability = kolAvailabilityRepository.findById(availabilityId)
                 .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy lịch làm việc"));
-
         ObjectMapper mapper = new ObjectMapper();
         List<WorkTimeDTO> workTimes = new ArrayList<>();
         if (availability.getNote() != null && !availability.getNote().isEmpty()) {
@@ -171,7 +165,6 @@ public class KolAvailabilityServiceImpl implements KolAvailabilityService {
         dto.setFullName(availability.getKol().getUser().getFullName());
         dto.setPhone(availability.getKol().getUser().getPhone());
         dto.setAvatarUrl(availability.getKol().getUser().getAvatarUrl());
-
         return ApiResponse.<KolAvailabilityDTO>builder()
                 .status(HttpStatus.OK.value())
                 .message(List.of("Lấy thông tin lịch làm việc thành công"))
@@ -188,15 +181,12 @@ public class KolAvailabilityServiceImpl implements KolAvailabilityService {
             int size
     ) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "startAt"));
-
         Page<KolAvailability> availabilities =
                 kolAvailabilityRepository.findByKolIdAndDateRangePaged(kolId, startDate, endDate, pageable);
-
         List<KolAvailabilityDTO> dtoList = availabilities.getContent()
                 .stream()
                 .map(KolAvailabilityDTO::new)
                 .toList();
-
         return ApiResponse.<List<KolAvailabilityDTO>>builder()
                 .status(HttpStatus.OK.value())
                 .message(List.of("Lấy danh sách lịch làm việc thành công"))

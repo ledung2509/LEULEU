@@ -17,17 +17,16 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 @Log4j2
 public class RabbitMQConfig {
+
     public static final String CUSTOMER_QUEUE = "customer.notifications";
     public static final String CLEANER_QUEUE = "cleaner.notifications";
     public static final String EXCHANGE_QUEUE = "notificationExchange";
 
-
     @Bean
     public Jackson2JsonMessageConverter messageConverter() {
         ObjectMapper objectMapper = new ObjectMapper();
-        objectMapper.registerModule(new JavaTimeModule()); // Đăng ký module hỗ trợ Java 8 Date/Time
-        objectMapper.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false); // Serialize LocalDateTime thành chuỗi ISO
-//        log.info("Jackson2JsonMessageConverter configured with JavaTimeModule");
+        objectMapper.registerModule(new JavaTimeModule());
+        objectMapper.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
         return new Jackson2JsonMessageConverter(objectMapper);
     }
 
@@ -66,11 +65,6 @@ public class RabbitMQConfig {
 
     @Bean
     public Queue chatMessageQueue() {
-        return new Queue("chat-messages", true); // Durable queue
+        return new Queue("chat-messages", true);
     }
-
-//    @Bean
-//    public Queue notificationQueue() {
-//        return new Queue("notifications", true); // Durable queue
-//    }
 }
